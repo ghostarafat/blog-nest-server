@@ -22,13 +22,13 @@ const client = new MongoClient(uri, {
 });
 
 const dbName = "blogNestDB";
-const collectionName = "products";
+const collectionName = "items";
 
 async function run() {
   try {
     await client.connect();
     const db = client.db(dbName);
-    const productsCollection = db.collection(collectionName);
+    const itemsCollection = db.collection(collectionName);
 
     console.log("Connected to MongoDB!");
 
@@ -37,61 +37,60 @@ async function run() {
       res.send("Blog Nest Server is running");
     });
 
-    // GET all products
-    app.get("/products", async (req, res) => {
-      const products = await productsCollection.find({}).toArray();
-      res.json(products);
+    // GET all items
+    app.get("/items", async (req, res) => {
+      const items = await itemsCollection.find({}).toArray();
+      res.json(items);
     });
 
-    // GET single product
-    app.get("/products/:id", async (req, res) => {
+    // GET single item
+    app.get("/items/:id", async (req, res) => {
       const id = req.params.id;
       try {
-        const product = await productsCollection.findOne({
+        const item = await itemsCollection.findOne({
           _id: new ObjectId(id),
         });
-        if (!product)
-          return res.status(404).json({ message: "Product not found" });
-        res.json(product);
+        if (!item) return res.status(404).json({ message: "item not found" });
+        res.json(item);
       } catch (err) {
         res.status(400).json({ message: "Invalid ID format" });
       }
     });
 
-    // POST new product
-    app.post("/products", async (req, res) => {
-      const product = req.body;
-      const result = await productsCollection.insertOne(product);
+    // POST new item
+    app.post("/items", async (req, res) => {
+      const item = req.body;
+      const result = await itemsCollection.insertOne(item);
       res.json(result);
     });
 
-    // PUT update product
-    app.put("/products/:id", async (req, res) => {
+    // PUT update item
+    app.put("/items/:id", async (req, res) => {
       const id = req.params.id;
-      const updatedProduct = req.body;
+      const updateditem = req.body;
       try {
-        const result = await productsCollection.updateOne(
+        const result = await itemsCollection.updateOne(
           { _id: new ObjectId(id) },
-          { $set: updatedProduct }
+          { $set: updateditem }
         );
         if (result.matchedCount === 0)
-          return res.status(404).json({ message: "Product not found" });
-        res.json({ message: "Product updated" });
+          return res.status(404).json({ message: "item not found" });
+        res.json({ message: "item updated" });
       } catch (err) {
         res.status(400).json({ message: "Invalid ID format" });
       }
     });
 
-    // DELETE product
-    app.delete("/products/:id", async (req, res) => {
+    // DELETE item
+    app.delete("/items/:id", async (req, res) => {
       const id = req.params.id;
       try {
-        const result = await productsCollection.deleteOne({
+        const result = await itemsCollection.deleteOne({
           _id: new ObjectId(id),
         });
         if (result.deletedCount === 0)
-          return res.status(404).json({ message: "Product not found" });
-        res.json({ message: "Product deleted" });
+          return res.status(404).json({ message: "item not found" });
+        res.json({ message: "item deleted" });
       } catch (err) {
         res.status(400).json({ message: "Invalid ID format" });
       }
